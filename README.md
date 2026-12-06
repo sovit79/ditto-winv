@@ -68,9 +68,10 @@ cd ditto-winv
    그래서 AutoHotkey가 중간에 있다.
 2. **`Send "^``"` 가 Ditto에 안 닿는다.** A/B 테스트로 확정: 백틱 리터럴 재전송은 무응답,
    `Send "{Ctrl down}{vkC0 down}{vkC0 up}{Ctrl up}"` VK 코드 재전송만 Ditto를 열었다.
-3. **주입된 Win 키 잔존 상태.** Win down/up을 강제로 쏘면 훅 실행 시점에 Win이
-   논리적으로 눌린 채일 수 있고, 그때 Ctrl+`는 "과잉 모디파이어"로 무시될 수 있다.
-   포워딩 직전 `Send "{LWin up}{RWin up}"` + Sleep 100을 넣었다(함정 #2와 함께 검증된 조합).
+3. **물리 입력은 주입과 다르다.** Win을 손으로 누른 채 전달하면 Ctrl+`가 "과잉 모디파이어"로
+   Ditto에 무시된다 — 주입 테스트는 이 상태를 재현 못 해 통과한다. 그래서 릴리스를 기다리는
+   `KeyWait "LWin","T2"`를 넣고, 마무리로 `Send "{LWin up}{RWin up}"` + Sleep 100을 남긴다.
+   (주입 검증만 믿고 물리 키를 안 확인하면 이걸 모른 채 배포하게 된다 — 실제로 겪은 일.)
 4. **AHK v1 문법을 v2에 쓰면 스크립트가 통째로 안 뜬다.** `#UseHook on` 한 줄 때문에
    `Error: Parameter #1 is invalid` 대화상자 + 스크립트 미로드가 실제로 발생했다.
    v2는 기본이 훅 모드 — 그 줄을 지워라.

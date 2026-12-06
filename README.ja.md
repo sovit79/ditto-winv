@@ -40,7 +40,7 @@ irm https://raw.githubusercontent.com/sovit79/ditto-winv/main/install.ps1 | iex
 
 1. **Ditto 単体では Win+V を奪えない** — shell 占有キー。勝てるのは `WH_KEYBOARD_LL` フックのみ。
 2. **`Send "^``"` は Ditto に届かない** — A/B 実証。VK コード `{Ctrl down}{vkC0 ...}` だけが効いた。
-3. **注入後の Win キー残留状態** — 転送前に `{LWin up}{RWin up}` + Sleep 100ms を入れる。入れていないと過剰な修飾キーと見なされ無視されうる。本リポジトリのフックが実施済み。
+3. **物理キーは注入と違う** — Win を押し込んだまま転送すると Ctrl+` は過剰修飾キー扱いで Ditto に無視される。注入テストは修飾キーが先に離れるためこれを検出できない。転送前に `KeyWait "LWin","T2"` で待ち、`Send "{LWin up}{RWin up}"` + 100ms で締める（この罠は実戦で踏んだ）。
 4. **v1 構文を v2 に混ぜるとスクリプトごと読まれない** — `#UseHook on` が "Parameter #1 is invalid" を実発生。v2 は既定でフック方式、その行を消せ。
 5. **PowerShell 5.1 + BOM なし UTF-8 の .ps1 で日本語/ハングルの出力が文字化け** — 本リポジトリの .ps1 は全数 BOM 付き。
 6. **固定 sleep の往復判定は競合で偽 FAIL** — 初版は `0→0→1`。ポーリング化（250ms/上限5s）で `0→1→0` が安定。

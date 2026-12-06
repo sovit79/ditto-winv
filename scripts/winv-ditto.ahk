@@ -13,7 +13,11 @@
         Run "C:\Program Files\Ditto\Ditto.exe"
         Sleep 800
     }
-    ; 주입된 Win 키 상태가 잔존하면 RegisterHotKey가 오버모디파어로 무시한다
+    ; 물리 입력: Win이 여전히 눌린 채면 Ctrl+`가 과잉 모디파이어로 Ditto에 무시된다.
+    ; 릴리스를 기다렸다가 (최대 2초) 훅 스레드에서 전달한다.
+    KeyWait "LWin", "T2"
+    KeyWait "RWin", "T2"
+    ; 주입 경로에서도 Win 잔존 상태가 남을 수 있어 명시 해제한다
     Send "{LWin up}{RWin up}"
     Sleep 100
     Send "{Ctrl down}{vkC0 down}{vkC0 up}{Ctrl up}"

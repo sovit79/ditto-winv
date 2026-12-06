@@ -39,7 +39,7 @@ irm https://raw.githubusercontent.com/sovit79/ditto-winv/main/install.ps1 | iex
 
 1. **Ditto 自己接不了 Win+V** — 该键被 shell 占用，只有 `WH_KEYBOARD_LL` 钩子能赢，所以才需要 AutoHotkey。
 2. **`Send "^``"` 到不了 Ditto** — A/B 实测；只有 VK 码形式 `{Ctrl down}{vkC0 ...}` 有效。
-3. **注入后 Win 键状态残留** — 转发前先 `Send "{LWin up}{RWin up}"` 并 sleep 100ms，否则 Ctrl+` 会被当作多余修饰键忽略。
+3. **物理按压与注入不同** — Win 仍按住时转发，Ctrl+` 会被当作多余修饰键而被 Ditto 忽略；注入测试在 handler 运行前已释放修饰键，所以永远测不出这个问题。转发前先 `KeyWait "LWin","T2"` 等释放，再 `Send "{LWin up}{RWin up}"` + 100ms 兜底。只靠注入验证就上线，就会漏掉这个 bug（本仓库实际踩过）。
 4. **v1 语法会让 v2 直接不加载** — `#UseHook on` 触发了 "Parameter #1 is invalid" 弹窗；v2 默认即钩子模式，删掉即可。
 5. **PowerShell 5.1 读无 BOM 的 UTF-8 .ps1 会乱码** — 本仓库所有 .ps1 均带 BOM。
 6. **固定 sleep 的往返判定有竞态** — 初版判出 `0→0→1` 假 FAIL；改轮询（250ms/上限5s）后 `0→1→0` 稳定。

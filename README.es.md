@@ -41,7 +41,7 @@ irm https://raw.githubusercontent.com/sovit79/ditto-winv/main/install.ps1 | iex
 
 1. **Ditto no puede tomar Win+V por sí mismo** — el shell lo posee; solo gana un hook `WH_KEYBOARD_LL`.
 2. **`Send "^``"` nunca llega a Ditto** — probado A/B: solo funcionan códigos VK (`{Ctrl down}{vkC0 ...}`).
-3. **Estado Win residuo tras la inyección** — envía `{LWin up}{RWin up}` + Sleep 100 antes de reenviar.
+3. **La pulsación física no es la inyección** — con Win aún pulsado, Ctrl+` parece sobre-modificado y Ditto lo ignora; las pruebas inyectadas liberan el modificador antes del handler y siempre pasan. Espera con `KeyWait "LWin","T2"` antes de reenviar y remata con `Send "{LWin up}{RWin up}"` + 100 ms. Confiar solo en la inyección es publicar este bug a ciegas (ocurrió aquí).
 4. **Sintaxis de v1 tumba a v2** — `#UseHook on` produjo el diálogo "Parameter #1 is invalid" y el script ni se cargó; v2 ya usa hook por defecto, borra esa línea.
 5. **PowerShell 5.1 lee mal los .ps1 UTF-8 sin BOM** — la salida con caracteres se corrompía; todos los .ps1 de aquí llevan BOM.
 6. **Juzgar con sleep fijo tiene carrera** — la primera versión falló como `0→0→1`; con polling (250 ms / 5 s) el `0→1→0` es estable.

@@ -41,7 +41,7 @@ irm https://raw.githubusercontent.com/sovit79/ditto-winv/main/install.ps1 | iex
 
 1. **Ditto cannot take Win+V itself** — the shell owns it; only a `WH_KEYBOARD_LL` hook wins. Hence AutoHotkey.
 2. **`Send "^``"` never reaches Ditto** — A/B tested. Only `{Ctrl down}{vkC0 down}{vkC0 up}{Ctrl up}` (VK codes) works.
-3. **Stuck Win state after injection** — release `{LWin up}{RWin up}` and sleep 100 ms before forwarding, or Ctrl+` may be seen with an extra modifier.
+3. **Physical presses differ from injected ones.** While Win is still held, Ctrl+` looks over-modified and Ditto ignores it — injected tests release the modifier before the handler runs, so they pass regardless. Wait with `KeyWait "LWin","T2"` before forwarding, then clear with `Send "{LWin up}{RWin up}"` + 100 ms. Trusting only injected verification means shipping this bug unseen.
 4. **v1 syntax kills v2 silently** — `#UseHook on` caused an "Parameter #1 is invalid" dialog and an unloaded script. v2 hooks by default; delete the line.
 5. **PowerShell 5.1 misreads BOM-less UTF-8 .ps1** — Korean output turned to mojibake; every .ps1 here carries a BOM.
 6. **Fixed-sleep round-trip judging has a race** — first verifier FAILed as `0→0→1`; polling (250 ms / 5 s cap) made `0→1→0` stable.
